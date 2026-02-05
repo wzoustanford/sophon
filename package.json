@@ -1,0 +1,12 @@
+{
+  "name": "pitch-generator",
+  "version": "1.0.0",
+  "description": "AI-powered startup pitch generator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "openai": "^4.52.0"
+  }
+}

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup Pitch Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .progress-bar {
+            background: #2a2a4a;
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            background: #1e1e3f;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .question-number {
+            color: #4facfe;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            color: #fff;
+            margin-bottom: 25px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .options-grid.two-col {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .option-btn {
+            background: #2a2a4a;
+            border: 2px solid #3a3a5a;
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background: #3a3a6a;
+            border-color: #4facfe;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-color: transparent;
+            color: #1a1a2e;
+            font-weight: 600;
+        }
+
+        .text-input {
+            width: 100%;
+            background: #2a2a4a;
+            border: 2px solid #3a3a5a;
+            border-radius: 12px;
+            padding: 16px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .text-input::placeholder {
+            color: #666;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            background: #2a2a4a;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 28px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: #3a3a6a;
+        }
+
+        .nav-btn.primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #1a1a2e;
+            font-weight: 600;
+        }
+
+        .nav-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .pitch-result {
+            background: #1e1e3f;
+            border-radius: 16px;
+            padding: 40px;
+            margin-top: 20px;
+        }
+
+        .pitch-result h2 {
+            color: #4facfe;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .pitch-text {
+            background: #2a2a4a;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            white-space: pre-wrap;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 14px 28px;
+            color: #1a1a2e;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .restart-btn {
+            background: #2a2a4a;
+            border: 2px solid #3a3a5a;
+            border-radius: 10px;
+            padding: 14px 28px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .summary-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #3a3a5a;
+        }
+
+        .summary-section h3 {
+            color: #888;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .summary-item {
+            background: #2a2a4a;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .summary-item .label {
+            color: #888;
+            font-size: 0.8rem;
+        }
+
+        /* Investment Decision Section */
+        .investment-decision {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #4facfe;
+        }
+
+        .investment-decision h3 {
+            color: #fff;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+
+        .investment-decision .subtitle {
+            color: #888;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .investment-amounts {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .invest-btn {
+            background: #2a2a4a;
+            border: 2px solid #3a3a5a;
+            border-radius: 10px;
+            padding: 14px 12px;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .invest-btn:hover {
+            background: #3a3a6a;
+            border-color: #00c853;
+            transform: translateY(-2px);
+        }
+
+        .invest-btn.selected {
+            background: linear-gradient(135deg, #00c853 0%, #69f0ae 100%);
+            border-color: transparent;
+            color: #1a1a2e;
+            font-weight: 600;
+        }
+
+        .investment-result {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a472a 0%, #2d5a3d 100%);
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .investment-result.show {
+            display: block;
+        }
+
+        .investment-result .amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #69f0ae;
+        }
+
+        .investment-result .message {
+            color: #a5d6a7;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Startup Pitch Generator</h1>
+            <p class="subtitle">Answer a few questions to generate your customized pitch</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div id="questionContainer" class="question-container"></div>
+
+        <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">Previous</button>
+            <button class="nav-btn primary" id="nextBtn" onclick="nextQuestion()">Next</button>
+        </div>
+
+        <div id="pitchResult" class="pitch-result hidden">
+            <h2>Your Generated Pitch</h2>
+            <div class="pitch-text" id="pitchText"></div>
+            <button class="copy-btn" onclick="copyPitch()">Copy to Clipboard</button>
+            <button class="restart-btn" onclick="restart()">Start Over</button>
+            <div class="investment-decision">
+                <h3>Investor Decision</h3>
+                <p class="subtitle">As an investor with $100 million to deploy, how much would you invest in this company based on this pitch?</p>
+                <div class="investment-amounts" id="investmentAmounts"></div>
+                <div class="investment-result" id="investmentResult">
+                    <div class="amount" id="selectedAmount"></div>
+                    <div class="message" id="investmentMessage"></div>
+                </div>
+            </div>
+
+            <div class="summary-section">
+                <h3>Your Selections</h3>
+                <div class="summary-grid" id="summaryGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { id: 1, question: "Which scope does your tech startup serve?", key: "scope", options: ["2B (services businesses, enterprises, private companies and startups)", "2C (to individual users, customers, professionals)"], columns: 1 },
+            { id: 2, question: "Which industry does your tech startup serve?", key: "industry", options: ["Information technology", "Financial services", "Travel", "Legal services", "Education", "Automobile", "Public transportation", "Manufacturing", "Commerce", "E-commerce", "Healthcare"], columns: 2 },
+            { id: 3, question: "What is your broad investment theme?", key: "theme", options: ["AI: Foundational models", "AI: LLM", "AI: Vision - Perception", "AI: Vision - GenAI", "AI: Context graphs", "AI: Reinforcement learning", "AI: Robotics", "AI: Infrastructure", "Hardtech: Computing hardware", "Hardtech: Wearable devices", "Hardtech: Aerospace/Space travel", "Quantum computing", "Semiconductor or optical devices"], columns: 2 },
+            { id: 4, question: "How much seed investment do you plan to pitch for?", key: "investment", options: ["$0.5 million", "$1-5 million", "$5-15 million", "$15-30 million", "$30-100 million", "More than $100 million"], columns: 2 },
+            { id: 5, question: "How many co-founders (total including you) do you have?", key: "cofounders", options: ["1", "2", "3", "4", "5"], columns: 2 },
+            { id: 6, question: "How big is the founding team?", key: "team_size", options: ["1", "2-5", "6-15", "15-30"], columns: 2 },
+            { id: 7, question: "How long is your pitch?", key: "pitch_length", options: ["1 paragraph", "2 paragraphs", "3 paragraphs", "5 paragraphs", "2 pages (10 paragraphs)"], columns: 2 },
+            { id: 8, question: "How urgent is the problem you're trying to solve?", key: "urgency", options: ["Very urgent", "Moderately urgent", "Not urgent"], columns: 1 },
+            { id: 9, question: "How serious is the problem you're trying to solve?", key: "seriousness", options: ["Very serious", "Moderately serious", "Not serious"], columns: 1 },
+            { id: 10, question: "Would you like to use an analogy?", key: "use_analogy", options: ["Yes", "No"], columns: 2 },
+            { id: 11, question: "Would you like to use an example or anecdote?", key: "use_anecdote", options: ["Yes", "No"], columns: 2 },
+            { id: 12, question: "Do you want to relate to an investor's personal expertise or experience?", key: "relate_investor", options: ["Yes", "No"], columns: 2 },
+            { id: 13, question: "What are a few of your investor's special expertise?", key: "investor_expertise", type: "text", placeholder: "e.g., AI startups, fintech, healthcare technology..." },
+            { id: 14, question: "Could you write a simple outline of your idea?", key: "idea_outline", type: "text", placeholder: "Describe your startup idea, the problem you're solving..." }
+        ];
+
+        let currentQuestion = 0;
+        let answers = {};
+        let generatedPitch = '';
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            const container = document.getElementById('questionContainer');
+            let html = `<div class="question-number">Question ${q.id} of ${questions.length}</div><div class="question-text">${q.question}</div>`;
+
+            if (q.type === 'text') {
+                html += `<textarea class="text-input" id="textInput" placeholder="${q.placeholder || ''}" oninput="handleTextInput(this.value)">${answers[q.key] || ''}</textarea>`;
+            } else {
+                const colClass = q.columns === 2 ? 'two-col' : '';
+                html += `<div class="options-grid ${colClass}">`;
+                q.options.forEach(opt => {
+                    const selected = answers[q.key] === opt ? 'selected' : '';
+                    const escaped = opt.replace(/'/g, "\\'");
+                    html += `<button class="option-btn ${selected}" onclick="selectOption('${q.key}', '${escaped}', this)">${opt}</button>`;
+                });
+                html += '</div>';
+            }
+            container.innerHTML = html;
+            updateProgress();
+            updateNavButtons();
+        }
+
+        function selectOption(key, value, btn) {
+            answers[key] = value;
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            setTimeout(() => { if (currentQuestion < questions.length - 1) nextQuestion(); }, 300);
+        }
+
+        function handleTextInput(value) {
+            answers[questions[currentQuestion].key] = value;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) { currentQuestion++; renderQuestion(); }
+            else { generatePitch(); }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) { currentQuestion--; renderQuestion(); }
+        }
+
+        function updateProgress() {
+            document.getElementById('progressFill').style.width = ((currentQuestion + 1) / questions.length) * 100 + '%';
+        }
+
+        function updateNavButtons() {
+            document.getElementById('prevBtn').style.visibility = currentQuestion === 0 ? 'hidden' : 'visible';
+            document.getElementById('nextBtn').textContent = currentQuestion === questions.length - 1 ? 'Generate Pitch' : 'Next';
+        }
+
+        const investmentAmounts = [
+            { value: 500, label: '$500' },
+            { value: 1000, label: '$1K' },
+            { value: 5000, label: '$5K' },
+            { value: 10000, label: '$10K' },
+            { value: 50000, label: '$50K' },
+            { value: 100000, label: '$100K' },
+            { value: 300000, label: '$300K' },
+            { value: 500000, label: '$500K' },
+            { value: 1000000, label: '$1M' },
+            { value: 5000000, label: '$5M' },
+            { value: 10000000, label: '$10M' },
+            { value: 30000000, label: '$30M' },
+            { value: 50000000, label: '$50M' },
+            { value: 100000000, label: '$100M' }
+        ];
+
+        // CONFIGURATION: Backend API URL
+        const BACKEND_URL = 'http://localhost:3000';
+
+        async function generatePitch() {
+            document.getElementById('questionContainer').classList.add('hidden');
+            document.querySelector('.nav-buttons').classList.add('hidden');
+            document.querySelector('.progress-bar').classList.add('hidden');
+            document.getElementById('pitchResult').classList.remove('hidden');
+            document.getElementById('pitchText').innerHTML = '<strong>Researching...</strong><br><br>1. Reading YC pitch principles article<br>2. Researching your industry and technology<br>3. Gathering market data and examples<br><br>This may take 30-60 seconds...';
+            renderSummary();
+            renderInvestmentButtons();
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/generate-pitch`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(answers)
+                });
+
+                if (!response.ok) throw new Error('Failed to generate pitch');
+
+                const data = await response.json();
+                generatedPitch = data.pitch;
+                document.getElementById('pitchText').textContent = generatedPitch;
+            } catch (error) {
+                console.error('Error generating pitch:', error);
+                // Fallback to template-based generation
+                generatedPitch = buildPitch();
+                document.getElementById('pitchText').textContent = generatedPitch;
+            }
+        }
+
+        function renderInvestmentButtons() {
+            const container = document.getElementById('investmentAmounts');
+            container.innerHTML = investmentAmounts.map(amt =>
+                `<button class="invest-btn" onclick="selectInvestment(${amt.value}, '${amt.label}', this)">${amt.label}</button>`
+            ).join('');
+        }
+
+        // CONFIGURATION: Replace with your SheetDB API URL
+        const SHEETDB_API_URL = 'https://sheetdb.io/api/v1/5mqtgv8rd5l1s';
+
+        function selectInvestment(value, label, btn) {
+            document.querySelectorAll('.invest-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+
+            const resultDiv = document.getElementById('investmentResult');
+            const amountDiv = document.getElementById('selectedAmount');
+            const messageDiv = document.getElementById('investmentMessage');
+
+            amountDiv.textContent = label;
+
+            let message;
+            if (value >= 50000000) {
+                message = "Exceptional pitch! This is a major investment commitment.";
+            } else if (value >= 10000000) {
+                message = "Strong conviction! A significant bet on this opportunity.";
+            } else if (value >= 1000000) {
+                message = "Solid investment. Shows confidence in the team and vision.";
+            } else if (value >= 100000) {
+                message = "Moderate investment. Interested but want to see more traction.";
+            } else if (value >= 10000) {
+                message = "Small bet. Keeping a seat at the table to watch progress.";
+            } else {
+                message = "Token investment. The pitch needs more work to be compelling.";
+            }
+
+            messageDiv.textContent = message;
+            resultDiv.classList.add('show');
+
+            // Save to SheetDB
+            saveToSheet(value, label);
+        }
+
+        async function saveToSheet(investmentValue, investmentLabel) {
+            const data = {
+                timestamp: new Date().toISOString(),
+                scope: answers.scope || '',
+                industry: answers.industry || '',
+                theme: answers.theme || '',
+                investment_ask: answers.investment || '',
+                cofounders: answers.cofounders || '',
+                team_size: answers.team_size || '',
+                pitch_length: answers.pitch_length || '',
+                urgency: answers.urgency || '',
+                seriousness: answers.seriousness || '',
+                use_analogy: answers.use_analogy || '',
+                use_anecdote: answers.use_anecdote || '',
+                relate_investor: answers.relate_investor || '',
+                investor_expertise: answers.investor_expertise || '',
+                idea_outline: answers.idea_outline || '',
+                investor_decision_amount: investmentLabel,
+                investor_decision_value: investmentValue,
+                generated_pitch: generatedPitch
+            };
+
+            // Skip if using placeholder URL
+            if (SHEETDB_API_URL.includes('YOUR_SHEETDB_ID')) {
+                console.log('SheetDB not configured. Data that would be saved:', data);
+                return;
+            }
+
+            try {
+                const response = await fetch(SHEETDB_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ data: [data] })
+                });
+                if (response.ok) {
+                    console.log('Data saved to sheet successfully');
+                } else {
+                    console.error('Failed to save to sheet:', response.status);
+                }
+            } catch (error) {
+                console.error('Error saving to sheet:', error);
+            }
+        }
+
+        function buildPitch() {
+            const { scope='', industry='', theme='', investment='', cofounders='', team_size='', pitch_length='3 paragraphs', urgency='', seriousness='', use_analogy='', use_anecdote='', relate_investor='', investor_expertise='', idea_outline='' } = answers;
+            const numParagraphs = {'1 paragraph':1,'2 paragraphs':2,'3 paragraphs':3,'5 paragraphs':5,'2 pages (10 paragraphs)':10}[pitch_length] || 3;
+            let sections = [];
+
+            let hook = (urgency === 'Very urgent' || seriousness === 'Very serious')
+                ? `The ${industry.toLowerCase()} industry faces a critical challenge that demands immediate attention.`
+                : `There's a significant opportunity emerging in the ${industry.toLowerCase()} space.`;
+
+            if (use_analogy === 'Yes') {
+                if (theme.includes('AI')) hook += ` Think of it as bringing the transformative power of AI—much like how electricity revolutionized manufacturing—to ${industry.toLowerCase()}.`;
+                else if (theme.includes('Hardtech') || theme.includes('Quantum') || theme.includes('Semiconductor')) hook += ` Just as the semiconductor revolution enabled the digital age, our ${theme.toLowerCase()} solution will redefine ${industry.toLowerCase()}.`;
+            }
+            sections.push(hook);
+
+            let solution = `Our startup is developing a ${theme.toLowerCase()} solution specifically designed for ${scope.includes('2B') ? 'businesses and enterprises' : 'individual users and professionals'} in ${industry.toLowerCase()}.`;
+            if (use_anecdote === 'Yes') {
+                solution += scope.includes('2B')
+                    ? ` Consider a mid-sized enterprise struggling with legacy systems—our solution transformed their operations within months.`
+                    : ` Imagine a professional spending hours on tasks that our technology completes in minutes—that's the reality we're creating.`;
+            }
+            sections.push(solution);
+
+            if (idea_outline) sections.push(`Here's our core concept: ${idea_outline}`);
+
+            const teamDesc = cofounders === '1' ? 'solo founder with deep domain expertise' : `team of ${cofounders} co-founders`;
+            sections.push(`We're a ${teamDesc} with a founding team of ${team_size} people, combining technical excellence with industry knowledge.`);
+
+            let ask = `We're seeking ${investment} in seed funding to accelerate our development and capture this market opportunity.`;
+            if (relate_investor === 'Yes' && investor_expertise) ask += ` Given your expertise in ${investor_expertise}, you understand the potential of innovations in this space.`;
+            sections.push(ask);
+
+            if (numParagraphs >= 5) {
+                sections.push(`The ${industry.toLowerCase()} market represents a multi-billion dollar opportunity, with ${scope.includes('2B') ? 'B2B' : 'B2C'} segments showing particularly strong growth potential.`);
+                sections.push(`Our ${theme.toLowerCase()} approach provides a sustainable competitive advantage through proprietary technology and deep domain expertise.`);
+            }
+            if (numParagraphs >= 7) {
+                sections.push(`We've already validated our concept with early customers and are seeing strong signals of product-market fit.`);
+                sections.push(`Our vision extends beyond the initial product—we're building the foundational infrastructure for the next generation of ${industry.toLowerCase()} technology.`);
+            }
+            sections.push(`We're excited about this opportunity and would welcome the chance to discuss how we can work together to make this vision a reality.`);
+
+            return sections.slice(0, numParagraphs).join('\n\n');
+        }
+
+        function renderSummary() {
+            const grid = document.getElementById('summaryGrid');
+            grid.innerHTML = questions.filter(q => answers[q.key]).map(q => {
+                const val = answers[q.key];
+                const display = val.length > 50 ? val.substring(0, 50) + '...' : val;
+                return `<div class="summary-item"><div class="label">${q.key.replace(/_/g, ' ')}</div><div>${display}</div></div>`;
+            }).join('');
+        }
+
+        function copyPitch() {
+            navigator.clipboard.writeText(document.getElementById('pitchText').textContent).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy to Clipboard', 2000);
+            });
+        }
+
+        function restart() {
+            currentQuestion = 0;
+            answers = {};
+            generatedPitch = '';
+            document.getElementById('questionContainer').classList.remove('hidden');
+            document.querySelector('.nav-buttons').classList.remove('hidden');
+            document.querySelector('.progress-bar').classList.remove('hidden');
+            document.getElementById('pitchResult').classList.add('hidden');
+            document.getElementById('investmentResult').classList.remove('show');
+            document.querySelectorAll('.invest-btn').forEach(b => b.classList.remove('selected'));
+            renderQuestion();
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>
