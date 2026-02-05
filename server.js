@@ -4,6 +4,15 @@ const OpenAI = require('openai');
 // Initialize OpenAI client (uses OPENAI_API_KEY env var)
 const openai = new OpenAI();
 
+// Prevent server crashes from unhandled errors
+process.on('uncaughtException', (err) => {
+    console.error('Uncaught Exception:', err);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
+
 const YC_PITCH_PRINCIPLES = `
 Key principles for a great startup pitch (from YC's guidance on building a great Series A pitch):
 
@@ -112,14 +121,19 @@ ${idea_outline ? `4. Specific context for this idea: ${idea_outline}` : ''}
 
 Provide specific statistics, data points, and examples where possible. This research will be used to write a compelling investor pitch.`;
 
-    const researchResponse = await openai.chat.completions.create({
-        model: 'gpt-4o',  // Using GPT-4o, change to 'gpt-4-turbo' or other if needed
-        max_tokens: 4000,
-        messages: [{ role: 'user', content: researchPrompt }]
-    });
-
-    const research = researchResponse.choices[0].message.content;
-    console.log('Research complete. Length:', research.length);
+    let research = '';
+    try {
+        const researchResponse = await openai.chat.completions.create({
+            model: 'gpt-4o',  // Using GPT-4o, change to 'gpt-4-turbo' or other if needed
+            max_tokens: 4000,
+            messages: [{ role: 'user', content: researchPrompt }]
+        });
+        research = researchResponse.choices[0].message.content;
+        console.log('Research complete. Length:', research.length);
+    } catch (err) {
+        console.error('Research phase error:', err.message);
+        research = `General market research for ${industry} and ${theme}. Unable to fetch live data.`;
+    }
 
     // Step 2: Generate the pitch
     console.log('Phase 2: Generating pitch...');
@@ -161,14 +175,18 @@ Using the YC pitch principles above and incorporating the market research data, 
 
 Write the pitch now. Be specific, use real data from the research, make it compelling and memorable. Output ONLY the pitch itself - no meta-commentary, no headers, no explanations.`;
 
-    const pitchResponse = await openai.chat.completions.create({
-        model: 'gpt-4o',
-        max_tokens: 8000,
-        messages: [{ role: 'user', content: pitchPrompt }]
-    });
-
-    console.log('Pitch generated successfully.');
-    return pitchResponse.choices[0].message.content;
+    try {
+        const pitchResponse = await openai.chat.completions.create({
+            model: 'gpt-4o',
+            max_tokens: 8000,
+            messages: [{ role: 'user', content: pitchPrompt }]
+        });
+        console.log('Pitch generated successfully.');
+        return pitchResponse.choices[0].message.content;
+    } catch (err) {
+        console.error('Pitch generation error:', err.message);
+        throw new Error('Failed to generate pitch: ' + err.message);
+    }
 }
 
 const PORT = 3000;
